@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "defaults": {
+    "hr": 72, "cv": 4, "ks": 1, "tsSd": 0.012, "nBeats": 5, "seed": 1,
+    "respHz": 0.25, "splitExhale": 20, "splitInhale": 45,
+    "amps": {"M1": 1, "T1": 0.6, "A2": 0.8, "P2": 0.4},
+    "snr": 30, "murmurEnabled": false, "respDepth": 0,
+    "extras": {"S3": 0, "S4": 0, "ejection": 0, "midsystolic": 0, "opening": 0},
+    "murmurs": [{"phase": "sys", "on": 0, "off": 1, "shape": "diamond", "a": 0, "b": 0, "u1": 0.45, "u2": 0.45, "grade": 3, "carrier": "noise", "low": 120, "high": 350, "sawHz": 100, "peakAtS2": false}]
+  },
+  "shapes": {
+    "diamond": {"label": "Ромбовидная", "a": 0, "b": 0, "u1": 0.45, "u2": 0.45},
+    "plateau": {"label": "Плато", "a": 0, "b": 0, "u1": 0.08, "u2": 0.92},
+    "crescendo": {"label": "Нарастающая", "a": 0.15, "b": 1, "u1": 1, "u2": 1},
+    "decrescendo": {"label": "Убывающая", "a": 1, "b": 0.15, "u1": 0, "u2": 0}
+  },
+  "presets": [
+    {"id": "normal", "name": "Норма", "description": "I и II тоны без сердечного шума. Расщепление II тона изменяется с дыханием.", "changes": {}},
+    {"id": "functional", "name": "Функциональный шум", "description": "Негромкий мезосистолический музыкальный шум. Это модель характерного звучания, а не диагноз.", "changes": {"murmurEnabled": true, "respDepth": -20, "murmurs": [{"phase": "sys", "on": 0.15, "off": 0.85, "shape": "diamond", "grade": 2, "carrier": "saw", "sawHz": 100}]}},
+    {"id": "as", "name": "Стеноз устья аорты", "description": "Ромбовидный систолический шум в полосе 120–350 Гц со щелчком изгнания.", "changes": {"murmurEnabled": true, "extras": {"ejection": 0.3}, "murmurs": [{"phase": "sys", "on": 0, "off": 1, "shape": "diamond", "grade": 3, "low": 120, "high": 350}]}},
+    {"id": "mr", "name": "Митральная регургитация", "description": "Голосистолический шум формы плато в полосе 200–500 Гц. Добавлен III тон.", "changes": {"murmurEnabled": true, "extras": {"S3": 0.15}, "murmurs": [{"phase": "sys", "on": 0, "off": 1, "shape": "plateau", "grade": 3, "low": 200, "high": 500}]}},
+    {"id": "vsd", "name": "Дефект межжелудочковой перегородки", "description": "Систолический шум формы плато с высокочастотной несущей 300–600 Гц.", "changes": {"murmurEnabled": true, "murmurs": [{"phase": "sys", "on": 0, "off": 1, "shape": "plateau", "grade": 4, "low": 300, "high": 600}]}},
+    {"id": "mvp", "name": "Пролапс митрального клапана", "description": "Поздний нарастающий систолический шум и среднесистолический щелчок.", "changes": {"murmurEnabled": true, "extras": {"midsystolic": 0.25}, "murmurs": [{"phase": "sys", "on": 0.5, "off": 1, "shape": "crescendo", "grade": 2, "low": 150, "high": 350}]}},
+    {"id": "ar", "name": "Аортальная недостаточность", "description": "Ранний убывающий диастолический шум в полосе 250–600 Гц.", "changes": {"murmurEnabled": true, "murmurs": [{"phase": "dia", "on": 0, "off": 0.6, "shape": "decrescendo", "grade": 3, "low": 250, "high": 600}]}},
+    {"id": "ms", "name": "Митральный стеноз", "description": "Два низкочастотных участка диастолического шума, усиленный I тон и щелчок открытия. Настройки каждого участка доступны отдельно.", "changes": {"murmurEnabled": true, "amps": {"M1": 1.5, "T1": 0.9}, "extras": {"opening": 0.35}, "murmurs": [{"phase": "dia", "on": 0, "off": 0.5, "shape": "decrescendo", "grade": 2, "low": 30, "high": 120}, {"phase": "dia", "on": 0.7, "off": 1, "shape": "crescendo", "grade": 2, "low": 30, "high": 120}]}},
+    {"id": "pda", "name": "Открытый артериальный проток", "description": "Непрерывный шум через систолу и диастолу с максимумом около II тона.", "changes": {"murmurEnabled": true, "murmurs": [{"phase": "cycle", "on": 0.08, "off": 0.8, "shape": "diamond", "grade": 3, "low": 100, "high": 300, "peakAtS2": true}]}}
+  ]
+}

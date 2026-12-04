@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087f8c"><meta name="description" content="Интерактивная модель фонокардиограммы: настройка тонов, сердечных шумов, дыхания и помехи, спектр, прослушивание и сравнение с записями CirCor.">
+  <title>Моделирование ФКГ</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#generator"><span class="brand-mark" aria-hidden="true">∿</span><strong>Моделирование ФКГ</strong></a>
+    <span class="tagline">Генератор сигналов фонокардиографии</span>
+    <nav class="tabs" aria-label="Разделы"><button class="tab active" data-tab="generator" aria-current="page">Генератор</button><button class="tab" data-tab="comparison">Сравнение</button><button class="tab" data-tab="about">О модели</button></nav>
+    <button id="new-realization" class="button outline header-action" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r=".8"/><circle cx="16" cy="16" r=".8"/><circle cx="12" cy="12" r=".8"/></svg>Новая реализация</button>
+  </header>
+  <div id="statusbar" class="statusbar" role="status" aria-live="polite"><span class="loading-ring" aria-hidden="true"></span><span id="status-text">Подготавливаем модель… Первая загрузка может занять около минуты.</span><button id="retry" class="text-button" hidden>Повторить</button><span id="result-meta"></span></div>
+  <main>
+    <section id="generator" class="pane generator-layout" aria-label="Генератор фонокардиограммы">
+      <aside class="settings panel" aria-label="Параметры модели">
+        <div class="settings-top">
+        <div class="settings-heading"><h1>Параметры</h1><span class="small-label">Все настройки</span></div>
+        <label class="state-field">Состояние<select id="preset" aria-describedby="preset-description"></select></label>
+        <p id="preset-description" class="preset-description"></p>
+        </div>
+        <div class="settings-scroll"><div id="controls"></div></div>
+        <div class="settings-bottom"><p class="scroll-hint">Прокрутите панель, чтобы увидеть остальные параметры</p>
+        <button id="reset" class="button outline reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>Сбросить</button>
+        </div>
+      </aside>
+      <div class="workspace">
+        <div id="parameter-error" class="error-message" role="alert" hidden></div>
+        <section class="panel overview-panel">
+          <div class="plot-heading"><h2>Фонокардиограмма</h2><div class="plot-meta"><span class="badge">4 000 Гц</span><label class="cycle-count"><select id="n-beats" aria-label="Число сердечных циклов"><option value="3">3 цикла</option><option value="5" selected>5 циклов</option><option value="10">10 циклов</option><option value="20">20 циклов</option></select></label></div><div class="legend"><label><input id="show-tones" type="checkbox" checked><span class="swatch tone"></span>Тоны</label><label><input id="show-murmur" type="checkbox" checked><span class="swatch murmur"></span>Шум</label><label><input id="show-noise" type="checkbox" checked><span class="swatch noise"></span>Помеха</label></div></div>
+          <div class="canvas-wrap"><canvas id="overview" aria-label="Фонокардиограмма: время в секундах, амплитуда в условных единицах"></canvas><div class="empty-plot" id="plot-loading"><span class="loading-ring"></span><span>Готовим первый сигнал</span></div></div>
+          <p class="plot-footnote">Итоговая ФКГ и составляющие. Нажмите на цикл для увеличения.<span id="actual-hr"></span></p>
+        </section>
+        <div class="secondary-plots">
+          <section class="panel detail-panel"><div class="plot-heading"><h2>Один сердечный цикл</h2><select id="cycle-index" aria-label="Выбрать сердечный цикл"><option value="0">Цикл 1</option></select></div><div class="canvas-wrap"><canvas id="detail" aria-label="Увеличенный сердечный цикл"></canvas></div></section>
+          <section class="panel spectrum-panel"><div class="plot-heading"><h2>Спектр</h2><span class="small-label">Нормированная СПМ</span></div><div class="canvas-wrap"><canvas id="spectrum" aria-label="Спектральная плотность мощности от 0 до 800 герц"></canvas></div></section>
+        </div>
+        <div class="panel playback-bar">
+          <button id="play" class="button primary" disabled><span class="play-icon" aria-hidden="true"></span><span id="play-label">Прослушать</span></button>
+          <span id="play-time" class="time-label">00:00 / 00:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Позиция воспроизведения" disabled>
+          <label class="volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 8q5 4 0 8"/></svg><input id="volume" type="range" min="0" max="100" value="55" aria-label="Громкость прослушивания"></label>
+          <div class="exports"><button id="export-wav" class="button outline" disabled>WAV</button><div class="menu-anchor"><button id="export-csv" class="button outline" aria-haspopup="menu" aria-expanded="false" disabled>CSV<span class="chevron"></span></button><div id="csv-menu" class="menu" role="menu" hidden><button id="csv-samples" role="menuitem">Отсчёты CSV</button><button id="json-parameters" role="menuitem">Параметры JSON</button><button id="import-parameters" role="menuitem">Загрузить параметры JSON</button></div></div><button id="export-png" class="button outline" disabled>PNG</button></div>
+        </div>
+        <div class="workspace-note"><span id="seed-label">Реализация № 1</span><span>Громкость прослушивания не изменяет модель</span></div>
+      </div>
+    </section>
+    <section id="comparison" class="pane comparison-pane" hidden aria-label="Сравнение с реальной записью">
+      <div class="section-intro"><div><p class="eyebrow">ПРОВЕРКА МОДЕЛИ</p><h1>Сравнение с записью</h1><p>Загрузите ФКГ и разметку тонов, выберите участок и сопоставьте его с текущей моделью.</p></div><div class="upload-actions"><label class="button primary file-label">Открыть WAV<input id="wav-file" type="file" accept=".wav,audio/wav"></label><label class="button outline file-label">Разметка TSV<input id="tsv-file" type="file" accept=".tsv,.txt"></label></div></div>
+      <div class="sample-strip"><span>Записи из главы 1</span><button data-sample="49562_MV" class="sample-button">49562_MV <small>Без шума</small></button><button data-sample="49574_TV" class="sample-button">49574_TV <small>Систолическое плато</small></button><button data-sample="49627_MV" class="sample-button">49627_MV <small>Ромбовидный шум</small></button></div>
+      <div id="comparison-error" class="error-message" role="alert" hidden></div>
+      <div id="comparison-empty" class="empty-state panel"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 32h8l3-12 5 26 6-34 6 39 5-27 4 8h11"/></svg><h2>Реальная запись рядом с моделью</h2><p>Выберите один из трёх примеров CirCor или свой WAV.<br>TSV позволяет измерить длительности по готовой разметке.</p><span class="small-label">Файлы обрабатываются в браузере.</span></div>
+      <div id="comparison-content" hidden>
+        <div class="panel comparison-controls"><strong id="record-name"></strong><span id="record-info" class="small-label"></span><label>Начало, с<input id="segment-start" type="number" min="0" value="0" step="0.01"></label><label>Длительность, с<input id="segment-duration" type="number" min="0.25" max="30" value="4" step="0.1"></label><button id="apply-segment" class="button outline">Показать участок</button><button id="fit-timing" class="button outline" disabled>Подставить ЧСС и ks</button><label class="check-label"><input id="normalize-comparison" type="checkbox" checked>Нормировать амплитуды</label></div>
+        <div class="panel comparison-wave"><div class="plot-heading"><h2>Временная форма</h2><div class="legend static"><span><i class="swatch real"></i>Запись</span><span><i class="swatch tone"></i>Модель</span></div></div><div class="canvas-wrap"><canvas id="comparison-wave" aria-label="Сравнение временной формы реальной записи и модели"></canvas></div></div>
+        <div class="comparison-grid"><div class="panel"><div class="plot-heading"><h2>Огибающая</h2><span class="small-label">Сглаживание 10 мс</span></div><div class="canvas-wrap"><canvas id="comparison-envelope" aria-label="Сравнение огибающих"></canvas></div></div><div class="panel"><div class="plot-heading"><h2>Спектр</h2><span class="small-label">Каждая кривая нормирована</span></div><div class="canvas-wrap"><canvas id="comparison-spectrum" aria-label="Сравнение спектров"></canvas></div></div></div>
+        <div class="panel metrics-panel"><h2>Измеренные характеристики</h2><div class="table-scroll"><table><thead><tr><th>Параметр</th><th>Запись</th><th>Модель</th><th>Расхождение</th></tr></thead><tbody id="comparison-metrics"></tbody></table></div><p id="annotation-note" class="small-label"></p></div>
+      </div>
+      <p class="source-note">Примеры: <a href="https://physionet.org/content/circor-heart-sound/1.0.3/" target="_blank" rel="noopener">CirCor DigiScope v1.0.3</a>, Oliveira et al., PhysioNet, 2022. <a href="./samples/LICENSE.txt" target="_blank" rel="noopener">ODC Attribution License 1.0</a>. Диагноз по форме шума не определяется.</p>
+    </section>
+    <section id="about" class="pane about-pane" hidden aria-label="Описание модели">
+      <p class="eyebrow">О ПРОЕКТЕ</p><h1>От параметров к фонокардиограмме</h1><p class="lead">Генератор для научно-исследовательской работы «Моделирование сигналов фонокардиографии». Вычислительная основа — авторский модуль pcgmodel.py.</p>
+      <div class="about-grid"><article class="panel prose"><h2>Как формируется сигнал</h2><p>ФКГ складывается из тонов сердца, сердечного шума и помехи. Частота дискретизации — 4000 Гц. I тон образуют M1 и T1, II тон — A2 и P2. Каждая составляющая — колебание с линейным снижением частоты под гауссовой огибающей.</p><p>Интервал от I до II тона рассчитывается как <span class="formula">Ts = ks · (0,456 − 0,0017 · ЧСС)</span>. Неравномерность задаёт разброс длительности цикла. Дополнительный разброс Ts настраивается отдельно.</p><p>Сердечный шум — произведение огибающей, несущей и коэффициента громкости. Несущая — полосовой шум после фильтра Баттерворта или сумма шести гармоник. Независимые случайные последовательности ритма, сердечного шума и помехи задаются номером реализации.</p><p>Заданные диапазоны параметров не означают, что любые их сочетания допустимы. Если тон или щелчок не помещается в цикл, программа объясняет, какие настройки изменить.</p></article><article class="panel prose"><h2>Как работать с настройками</h2><ol><li>Выберите состояние или настройте параметры вручную.</li><li>Сопоставляйте варианты при одном номере реализации: так изменение случайного шума не подменит влияние параметра.</li><li>Нажмите на интересующий цикл, чтобы увеличить его.</li><li>Для новой случайной последовательности используйте «Новую реализацию».</li><li>Откройте «Сравнение» для работы с WAV и готовой TSV-разметкой.</li></ol><p>Настройки всех параметров таблицы 2.5 доступны слева. Для митрального стеноза предусмотрены два участка шума; выбирайте участок в панели. До четырёх участков можно добавить вручную.</p><p>Степень Ливайна предварительно сопоставлена с амплитудой: шаг — 4 дБ, относительно амплитуды M1. Это условная модельная шкала, а не клиническая калибровка. Наборы состояний иллюстрируют характерные признаки звука.</p></article><article class="panel prose"><h2>Экспорт и воспроизводимость</h2><p><strong>CSV</strong> содержит исходные отсчёты сигнала и трёх его составляющих, время и JSON-параметры в комментарии. Это основной формат для численного анализа.</p><p><strong>WAV</strong> — моно, PCM 16 бит, 4000 Гц. Для предотвращения перегрузки используется единый коэффициент нормировки; относительные уровни компонентов сохраняются. Для сравнения абсолютных модельных амплитуд используйте CSV.</p><p><strong>PNG</strong> — три графика с выбранными параметрами на белом фоне. В меню CSV доступны сохранение и загрузка настроек JSON.</p><p>Прослушивание использует тот же сигнал. Только для воспроизведения он передискретизируется до звуковой частоты; регулятор громкости не меняет расчёт и CSV.</p></article><article class="panel prose"><h2>Что показывает сравнение</h2><p>Сигналы совмещаются по началу выбранного участка. Для точного совмещения задайте начало по первому I тону разметки. Амплитуды можно нормировать отдельно, чтобы сравнить форму.</p><p>Спектр оценивается методом Уэлча с окном Ханна до 2048 отсчётов и перекрытием 50 %. Огибающая — модуль аналитического сигнала со сглаживанием 10 мс. Это одинаковая обработка записи и модели.</p><p>Длительности реальной записи вычисляются только по полной последовательности S1–S2–S1 из TSV. Без разметки программа показывает форму и спектр, не выдавая автоматически придуманные границы тонов.</p><p>Совпадение отдельных отсчётов случайного шума не является критерием качества модели. Оценивать следует временные интервалы, огибающую и частотные характеристики.</p></article></div>
+      <div class="about-footer"><span>НИР · Амиров Р. Р. · МЭИ</span><a href="./model.py" download>Исходный код модели</a><a href="https://doi.org/10.13026/tshs-mw03" target="_blank" rel="noopener">Источник записей CirCor</a></div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <input id="json-file" type="file" accept=".json,application/json" hidden>
+  <noscript><p class="error-message">Для работы генератора включите JavaScript в браузере.</p></noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
