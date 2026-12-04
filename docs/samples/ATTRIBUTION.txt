@@ -1,0 +1,17 @@
+Three unmodified WAV recordings and corresponding TSV segmentation files:
+49562_MV, 49574_TV, 49627_MV.
+
+Source: The CirCor DigiScope Phonocardiogram Dataset, version 1.0.3.
+Oliveira, J., Renna, F., Costa, P., Nogueira, M., Oliveira, A. C., Elola, A.,
+Ferreira, C., Jorge, A., Bahrami Rad, A., Reyna, M., Sameni, R., Clifford, G.,
+and Coimbra, M. (2022). PhysioNet. https://doi.org/10.13026/tshs-mw03
+https://physionet.org/content/circor-heart-sound/1.0.3/
+
+Original publication: Oliveira et al., The CirCor DigiScope Dataset:
+From Murmur Detection to Murmur Classification.
+https://doi.org/10.1109/JBHI.2021.3137048
+
+License: Open Data Commons Attribution License v1.0 (ODC-By).
+The original license is included as LICENSE.txt.
+The example recordings do not establish diagnoses. Display normalization
+and selected analysis windows do not modify the distributed source files.
